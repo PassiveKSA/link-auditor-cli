@@ -1,0 +1,12 @@
+# Social Proof & Link Auditor - Test Targets
+# Healthy URL
+https://httpbin.org/status/200
+
+# Broken URL (404 Not Found)
+https://httpbin.org/status/404
+
+# SSRF Attack Simulation (Local Network Target)
+http://127.0.0.1:8000
+
+# Slow URL (6 Seconds Latency Response)
+https://httpbin.org/delay/6

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُدقق روابط الحملات والمؤثرين | Social Proof & Link Auditor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo (Arabic) & Outfit (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', 'Outfit', sans-serif;
+            background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.35);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(99, 102, 241, 0.2);
+            box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.15);
+        }
+        /* Custom scrollbar for alerts log */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-12 transition-colors duration-300">
+
+    <!-- Header Section -->
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800/80 pb-6">
+            <div>
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30 shadow-lg shadow-indigo-500/10">
+                        <!-- Shield Check Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 id="app-title" class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 tracking-tight">
+                            مُدقق روابط الحملات والمؤثرين
+                        </h1>
+                        <p id="app-subtitle" class="text-sm sm:text-base text-slate-400 font-medium mt-1">
+                            تأكد من سلامة روابط المؤثرين وسرعتها لحماية ميزانيتك الإعلانية
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Language Toggle & Server Status -->
+            <div class="flex items-center gap-4 self-end md:self-center">
+                <!-- Server Status Indicator -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span id="lbl-system-live">النظام نشط</span>
+                </div>
+
+                <!-- Language Toggle Button -->
+                <button id="lang-btn" onclick="toggleLanguage()" class="px-4 py-1.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/50 rounded-lg text-xs font-semibold text-indigo-300 transition duration-200">
+                    English
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        
+        <!-- Grid: Cards Summary -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="glass-card p-5 rounded-2xl">
+                <p id="card-total-lbl" class="text-xs sm:text-sm text-slate-400 font-semibold">إجمالي الروابط</p>
+                <h3 id="stat-total" class="text-2xl sm:text-4xl font-extrabold text-slate-100 mt-2">0</h3>
+            </div>
+            <div class="glass-card p-5 rounded-2xl border-l-2 border-l-emerald-500">
+                <p id="card-safe-lbl" class="text-xs sm:text-sm text-slate-400 font-semibold">نشطة وآمنة</p>
+                <h3 id="stat-safe" class="text-2xl sm:text-4xl font-extrabold text-emerald-400 mt-2">0</h3>
+            </div>
+            <div class="glass-card p-5 rounded-2xl border-l-2 border-l-amber-500">
+                <p id="card-warning-lbl" class="text-xs sm:text-sm text-slate-400 font-semibold">تحذيرات / بطيئة</p>
+                <h3 id="stat-warning" class="text-2xl sm:text-4xl font-extrabold text-amber-400 mt-2">0</h3>
+            </div>
+            <div class="glass-card p-5 rounded-2xl border-l-2 border-l-rose-500">
+                <p id="card-broken-lbl" class="text-xs sm:text-sm text-slate-400 font-semibold">معطلة / خطيرة</p>
+                <h3 id="stat-broken" class="text-2xl sm:text-4xl font-extrabold text-rose-400 mt-2">0</h3>
+            </div>
+        </section>
+
+        <!-- Dynamic Content Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Side: Add Link Form -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="glass-panel p-6 rounded-2xl shadow-xl">
+                    <h2 id="form-title" class="text-lg font-bold text-slate-100 mb-4 pb-2 border-b border-slate-800">
+                        إضافة رابط جديد للحملة
+                    </h2>
+                    
+                    <form id="add-link-form" onsubmit="submitLinkForm(event)" class="space-y-4">
+                        <!-- Influencer Name -->
+                        <div>
+                            <label id="lbl-influencer" class="block text-xs font-semibold text-slate-400 mb-2">اسم المؤثر</label>
+                            <input type="text" id="influencer_name" required placeholder="مثال: سارة أحمد" 
+                                   class="w-full bg-slate-900/60 border border-slate-700/60 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-slate-100 placeholder-slate-500 transition duration-200">
+                        </div>
+
+                        <!-- Target URL -->
+                        <div>
+                            <label id="lbl-target-url" class="block text-xs font-semibold text-slate-400 mb-2">الرابط المستهدف (URL)</label>
+                            <input type="url" id="url" required placeholder="https://my-store.com/promo1" 
+                                   class="w-full bg-slate-900/60 border border-slate-700/60 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-slate-100 placeholder-slate-500 transition duration-200 dir-ltr text-right">
+                        </div>
+
+                        <!-- Interval Dropdown -->
+                        <div>
+                            <label id="lbl-interval" class="block text-xs font-semibold text-slate-400 mb-2">فترة الفحص التلقائي</label>
+                            <select id="check_interval" 
+                                    class="w-full bg-slate-900/60 border border-slate-700/60 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-slate-100 transition duration-200">
+                                <option value="1">كل دقيقة (للاختبار)</option>
+                                <option value="5" selected>كل 5 دقائق</option>
+                                <option value="15">كل 15 دقيقة</option>
+                                <option value="30">كل 30 دقيقة</option>
+                                <option value="60">كل ساعة</option>
+                            </select>
+                        </div>
+
+                        <!-- Error Message Container -->
+                        <div id="form-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-lg">
+                        </div>
+
+                        <!-- Success Message Container -->
+                        <div id="form-success" class="hidden text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-lg">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="btn-submit" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition duration-200 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/35 active:scale-[0.98]">
+                            بدء المراقبة
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Live Alerts Section -->
+                <div class="glass-panel p-6 rounded-2xl shadow-xl flex flex-col h-[320px]">
+                    <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+                        <h2 id="alerts-title" class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                            <span class="flex h-2 w-2 rounded-full bg-rose-500"></span>
+                            سجل التنبيهات العاجلة
+                        </h2>
+                        <span id="alerts-count" class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-semibold">0</span>
+                    </div>
+
+                    <!-- Alerts Container -->
+                    <div id="alerts-feed" class="flex-1 overflow-y-auto space-y-3 custom-scrollbar">
+                        <div id="no-alerts-msg" class="text-center text-slate-500 py-12 text-sm">
+                            لا توجد تنبيهات نشطة حالياً. جميع الروابط تعمل بشكل ممتاز.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Links Table Dashboard -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="glass-panel rounded-2xl shadow-xl overflow-hidden">
+                    <div class="p-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h2 id="table-title" class="text-lg font-bold text-slate-100">لوحة المراقبة الفورية</h2>
+                            <p id="table-subtitle" class="text-xs text-slate-400 mt-1">تحديث تلقائي مستمر كل 10 ثوانٍ</p>
+                        </div>
+                        <button onclick="fetchLinksData()" class="px-3.5 py-1.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/50 text-xs rounded-xl flex items-center gap-2 font-semibold text-slate-300 transition duration-200 self-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.213 6H16" />
+                            </svg>
+                            <span id="btn-refresh-lbl">تحديث يدوي</span>
+                        </button>
+                    </div>
+
+                    <!-- Links List Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-900/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th id="th-influencer" class="px-6 py-4 font-semibold">المؤثر</th>
+                                    <th id="th-url" class="px-6 py-4 font-semibold">الرابط المستهدف / النهائي</th>
+                                    <th id="th-status" class="px-6 py-4 font-semibold text-center">الحالة</th>
+                                    <th id="th-performance" class="px-6 py-4 font-semibold text-center">الاستجابة</th>
+                                    <th id="th-actions" class="px-6 py-4 font-semibold text-center">التحكم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="links-table-body" class="divide-y divide-slate-800/60">
+                                <!-- Dynamic entries will go here -->
+                                <tr>
+                                    <td colspan="5" class="text-center py-12 text-slate-500">
+                                        <div class="flex justify-center items-center gap-3">
+                                            <div class="animate-spin rounded-full h-5 w-5 border-2 border-indigo-500 border-t-transparent"></div>
+                                            <span id="lbl-loading">جاري تحميل البيانات...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 text-center text-xs text-slate-500 border-t border-slate-900 pt-6">
+        <p>© 2026 مُدقق روابط الحملات والمؤثرين (Social Proof & Link Auditor). صُمم بحب لحماية ميزانيات التجارة الإلكترونية.</p>
+    </footer>
+
+    <!-- Frontend Scripting Logic -->
+    <script>
+        // Language Database
+        const i18n = {
+            ar: {
+                appTitle: "مُدقق روابط الحملات والمؤثرين",
+                appSubtitle: "تأكد من سلامة روابط المؤثرين وسرعتها لحماية ميزانيتك الإعلانية",
+                systemLive: "النظام نشط",
+                totalLinks: "إجمالي الروابط",
+                safeLinks: "نشطة وآمنة",
+                warningLinks: "تحذيرات / بطيئة",
+                brokenLinks: "معطلة / خطيرة",
+                formTitle: "إضافة رابط جديد للحملة",
+                lblInfluencer: "اسم المؤثر",
+                placeholderInfluencer: "مثال: سارة أحمد",
+                lblTargetUrl: "الرابط المستهدف (URL)",
+                lblInterval: "فترة الفحص التلقائي",
+                interval1: "كل دقيقة (للاختبار)",
+                interval5: "كل 5 دقائق",
+                interval15: "كل 15 دقيقة",
+                interval30: "كل 30 دقيقة",
+                interval60: "كل ساعة",
+                btnSubmit: "بدء المراقبة",
+                alertsTitle: "سجل التنبيهات العاجلة",
+                noAlerts: "لا توجد تنبيهات نشطة حالياً. جميع الروابط تعمل بشكل ممتاز.",
+                tableTitle: "لوحة المراقبة الفورية",
+                tableSubtitle: "تحديث تلقائي مستمر كل 10 ثوانٍ",
+                btnRefresh: "تحديث يدوي",
+                thInfluencer: "المؤثر",
+                thUrl: "الرابط المستهدف / النهائي",
+                thStatus: "الحالة",
+                thPerformance: "الاستجابة",
+                thActions: "التحكم",
+                loading: "جاري تحميل البيانات...",
+                noLinks: "لا توجد روابط مسجلة حالياً. ابدأ بإضافة رابط جديد لمراقبته.",
+                pending: "قيد الانتظار...",
+                checkNow: "افحص الآن",
+                delete: "حذف",
+                statusActive: "نشط وآمن",
+                statusSlow: "استجابة بطيئة",
+                statusBroken: "معطل / منقطع",
+                statusRedirect: "إعادة توجيه مشبوهة",
+                placeholderUrl: "https://my-store.com/promo1"
+            },
+            en: {
+                appTitle: "Social Proof & Link Auditor",
+                appSubtitle: "Ensure influencer links are active, safe, and performant to save ad spend",
+                systemLive: "Live",
+                totalLinks: "Total Links",
+                safeLinks: "Active & Safe",
+                warningLinks: "Slow / Warning",
+                brokenLinks: "Critical / Broken",
+                formTitle: "Add New Campaign Link",
+                lblInfluencer: "Influencer Name",
+                placeholderInfluencer: "e.g., Sarah Smith",
+                lblTargetUrl: "Target URL",
+                lblInterval: "Check Interval",
+                interval1: "Every minute (Testing)",
+                interval5: "Every 5 minutes",
+                interval15: "Every 15 minutes",
+                interval30: "Every 30 minutes",
+                interval60: "Every hour",
+                btnSubmit: "Start Monitoring",
+                alertsTitle: "Emergency Alert Log",
+                noAlerts: "No active alerts. All links are working perfectly.",
+                tableTitle: "Real-time Link Dashboard",
+                tableSubtitle: "Auto-refreshing every 10 seconds",
+                btnRefresh: "Refresh Now",
+                thInfluencer: "Influencer",
+                thUrl: "Target / Final URL",
+                thStatus: "Status",
+                thPerformance: "Response",
+                thActions: "Actions",
+                loading: "Loading data...",
+                noLinks: "No links monitored yet. Add a link to get started.",
+                pending: "Pending...",
+                checkNow: "Check Now",
+                delete: "Delete",
+                statusActive: "Active & Safe",
+                statusSlow: "Slow Response",
+                statusBroken: "Broken / Down",
+                statusRedirect: "Suspicious Redirect",
+                placeholderUrl: "https://my-store.com/promo1"
+            }
+        };
+
+        let currentLang = 'ar';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            
+            // Adjust Document direction and layout font families
+            const doc = document.documentElement;
+            if (currentLang === 'en') {
+                doc.dir = "ltr";
+                doc.lang = "en";
+                document.getElementById('lang-btn').innerText = "العربية";
+                document.body.style.fontFamily = "'Outfit', sans-serif";
+                document.getElementById('url').style.textAlign = "left";
+            } else {
+                doc.dir = "rtl";
+                doc.lang = "ar";
+                document.getElementById('lang-btn').innerText = "English";
+                document.body.style.fontFamily = "'Cairo', sans-serif";
+                document.getElementById('url').style.textAlign = "right";
+            }
+
+            // Apply translations dynamically
+            const lang = i18n[currentLang];
+            document.getElementById('app-title').innerText = lang.appTitle;
+            document.getElementById('app-subtitle').innerText = lang.appSubtitle;
+            document.getElementById('lbl-system-live').innerText = lang.systemLive;
+            
+            document.getElementById('card-total-lbl').innerText = lang.totalLinks;
+            document.getElementById('card-safe-lbl').innerText = lang.safeLinks;
+            document.getElementById('card-warning-lbl').innerText = lang.warningLinks;
+            document.getElementById('card-broken-lbl').innerText = lang.brokenLinks;
+
+            document.getElementById('form-title').innerText = lang.formTitle;
+            document.getElementById('lbl-influencer').innerText = lang.lblInfluencer;
+            document.getElementById('influencer_name').placeholder = lang.placeholderInfluencer;
+            document.getElementById('lbl-target-url').innerText = lang.lblTargetUrl;
+            document.getElementById('url').placeholder = lang.placeholderUrl;
+            document.getElementById('lbl-interval').innerText = lang.lblInterval;
+            
+            // Update dropdown values
+            const select = document.getElementById('check_interval');
+            select.options[0].text = lang.interval1;
+            select.options[1].text = lang.interval5;
+            select.options[2].text = lang.interval15;
+            select.options[3].text = lang.interval30;
+            select.options[4].text = lang.interval60;
+
+            document.getElementById('btn-submit').innerText = lang.btnSubmit;
+            document.getElementById('alerts-title').childNodes[2].textContent = " " + lang.alertsTitle;
+            
+            document.getElementById('table-title').innerText = lang.tableTitle;
+            document.getElementById('table-subtitle').innerText = lang.tableSubtitle;
+            document.getElementById('btn-refresh-lbl').innerText = lang.btnRefresh;
+
+            document.getElementById('th-influencer').innerText = lang.thInfluencer;
+            document.getElementById('th-url').innerText = lang.thUrl;
+            document.getElementById('th-status').innerText = lang.thStatus;
+            document.getElementById('th-performance').innerText = lang.thPerformance;
+            document.getElementById('th-actions').innerText = lang.thActions;
+
+            // Re-render table and logs with translated text
+            renderTable();
+            renderAlerts();
+        }
+
+        // Global State variables
+        let linksList = [];
+        let alertsList = [];
+        let checkingStatusMap = {}; // Tracks link check states locally
+
+        // Fetch all links and alerts
+        async function fetchLinksData() {
+            try {
+                const response = await fetch('/api/links');
+                if (response.ok) {
+                    linksList = await response.json();
+                    renderTable();
+                    calculateStatistics();
+                }
+            } catch (err) {
+                console.error("Error fetching links:", err);
+            }
+        }
+
+        async function fetchAlertsData() {
+            try {
+                const response = await fetch('/api/alerts');
+                if (response.ok) {
+                    alertsList = await response.json();
+                    renderAlerts();
+                }
+            } catch (err) {
+                console.error("Error fetching alerts:", err);
+            }
+        }
+
+        // Render Monitored Links Table
+        function renderTable() {
+            const tbody = document.getElementById('links-table-body');
+            const lang = i18n[currentLang];
+            
+            if (linksList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-12 text-slate-500 text-sm">
+                            ${lang.noLinks}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = linksList.map(link => {
+                const isChecking = checkingStatusMap[link.id];
+                
+                // Badges configuration
+                let badgeClass = 'bg-slate-500/10 text-slate-400 border border-slate-500/20';
+                let statusText = lang.pending;
+
+                if (link.status === 'Active & Safe') {
+                    badgeClass = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    statusText = lang.statusActive;
+                } else if (link.status === 'Slow/Warning') {
+                    badgeClass = 'bg-amber-500/10 text-amber-400 border border-amber-500/20';
+                    statusText = lang.statusSlow;
+                } else if (link.status === 'CRITICAL / BROKEN') {
+                    badgeClass = 'bg-rose-500/10 text-rose-400 border border-rose-500/20';
+                    if (link.final_url === 'BLOCKED (Potential SSRF)') {
+                        statusText = lang.statusBroken; // Keep categorized as Broken
+                    } else if (link.status_code === 0 && !link.latency) {
+                        statusText = lang.statusBroken;
+                    } else if (link.final_url && getBaseDomain(link.url) !== getBaseDomain(link.final_url)) {
+                        statusText = lang.statusRedirect;
+                    } else {
+                        statusText = lang.statusBroken;
+                    }
+                }
+
+                // Latency string
+                const latencyStr = link.latency !== null && link.latency !== undefined
+                    ? `${link.latency.toFixed(2)}s`
+                    : '--';
+                
+                // Status Code
+                const statusCodeStr = link.status_code ? `[${link.status_code}]` : '';
+
+                // Redirection visual indicator
+                const redirected = link.final_url && link.final_url !== link.url;
+                const urlMarkup = redirected 
+                    ? `<div class="font-semibold text-slate-200 max-w-xs sm:max-w-md truncate dir-ltr text-right" title="${link.url}">${link.url}</div>
+                       <div class="text-xs text-indigo-400 flex items-center gap-1 mt-1 justify-end dir-ltr">
+                           <span class="max-w-xs truncate" title="${link.final_url}">↳ ${link.final_url}</span>
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                           </svg>
+                       </div>`
+                    : `<div class="font-semibold text-slate-200 max-w-xs sm:max-w-md truncate dir-ltr text-right" title="${link.url}">${link.url}</div>`;
+
+                return `
+                    <tr class="hover:bg-slate-800/30 transition duration-150">
+                        <td class="px-6 py-4">
+                            <div class="font-bold text-slate-200 text-base">${link.influencer_name}</div>
+                            <div class="text-xs text-slate-400 mt-1">${lang.lblInterval}: ${link.check_interval}m</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            ${urlMarkup}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${badgeClass}">
+                                ${statusText} ${statusCodeStr}
+                            </span>
+                            <div class="text-[10px] text-slate-500 mt-1.5">${link.last_checked ? link.last_checked : '--'}</div>
+                        </td>
+                        <td class="px-6 py-4 text-center font-semibold text-slate-300">
+                            ${latencyStr}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="triggerManualCheck(${link.id})" 
+                                        ${isChecking ? 'disabled' : ''} 
+                                        class="px-2.5 py-1.5 bg-indigo-600/20 border border-indigo-500/30 hover:bg-indigo-600/30 text-indigo-400 text-xs font-semibold rounded-lg transition duration-200 flex items-center gap-1 active:scale-95 disabled:opacity-50 disabled:scale-100">
+                                    ${isChecking 
+                                        ? `<div class="animate-spin rounded-full h-3.5 w-3.5 border-2 border-indigo-400 border-t-transparent"></div>`
+                                        : `<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                           </svg>`
+                                    }
+                                    <span>${lang.checkNow}</span>
+                                </button>
+                                <button onclick="deleteLink(${link.id})" 
+                                        class="px-2.5 py-1.5 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold rounded-lg transition duration-200 flex items-center gap-1 active:scale-95">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                    <span>${lang.delete}</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render Alerts Feed
+        function renderAlerts() {
+            const feed = document.getElementById('alerts-feed');
+            const counter = document.getElementById('alerts-count');
+            const noAlerts = document.getElementById('no-alerts-msg');
+            const lang = i18n[currentLang];
+
+            counter.innerText = alertsList.length;
+
+            if (alertsList.length === 0) {
+                noAlerts.classList.remove('hidden');
+                // clear remaining items except the 'no alerts' message
+                feed.innerHTML = '';
+                feed.appendChild(noAlerts);
+                return;
+            }
+
+            noAlerts.classList.add('hidden');
+
+            feed.innerHTML = alertsList.map(alert => {
+                let cardColor = 'bg-rose-500/5 border-rose-500/20 text-rose-300';
+                let alertBadge = '🚨 ' + lang.statusBroken;
+
+                if (alert.alert_type === 'SLOW') {
+                    cardColor = 'bg-amber-500/5 border-amber-500/20 text-amber-300';
+                    alertBadge = '⚠️ ' + lang.statusSlow;
+                } else if (alert.alert_type === 'MALICIOUS_REDIRECT') {
+                    cardColor = 'bg-red-600/10 border-red-500/30 text-rose-300';
+                    alertBadge = '☠️ ' + lang.statusRedirect;
+                }
+
+                return `
+                    <div class="p-3 border rounded-xl ${cardColor} text-xs transition duration-200">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold">${alertBadge}</span>
+                            <span class="text-[10px] text-slate-500 font-medium">${alert.timestamp}</span>
+                        </div>
+                        <div class="font-semibold text-slate-300 mt-1">${alert.influencer_name}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5 truncate dir-ltr text-right" title="${alert.url}">${alert.url}</div>
+                        <div class="text-[11px] text-slate-400 font-medium mt-1">${alert.description}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Helper to extract domain manually in UI
+        function getBaseDomain(url) {
+            try {
+                let hostname = new URL(url).hostname;
+                let parts = hostname.split('.');
+                if (parts.length > 2) {
+                    if (['co', 'com', 'org', 'net', 'edu', 'gov'].includes(parts[parts.length - 2])) {
+                        return parts.slice(-3).join('.');
+                    }
+                    return parts.slice(-2).join('.');
+                }
+                return hostname;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // Statistics Calculator
+        function calculateStatistics() {
+            const total = linksList.length;
+            const safe = linksList.filter(l => l.status === 'Active & Safe').length;
+            const warning = linksList.filter(l => l.status === 'Slow/Warning').length;
+            const broken = linksList.filter(l => l.status === 'CRITICAL / BROKEN').length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-safe').innerText = safe;
+            document.getElementById('stat-warning').innerText = warning;
+            document.getElementById('stat-broken').innerText = broken;
+        }
+
+        // Add Link Form Submission
+        async function submitLinkForm(event) {
+            event.preventDefault();
+            const errDiv = document.getElementById('form-error');
+            const succDiv = document.getElementById('form-success');
+            const submitBtn = document.getElementById('btn-submit');
+            
+            errDiv.classList.add('hidden');
+            succDiv.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            const influencer = document.getElementById('influencer_name').value.trim();
+            const url = document.getElementById('url').value.trim();
+            const interval = parseInt(document.getElementById('check_interval').value);
+
+            try {
+                const response = await fetch('/api/links', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        influencer_name: influencer,
+                        url: url,
+                        check_interval: interval
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    succDiv.innerText = currentLang === 'ar' ? "تمت إضافة الرابط بنجاح وجاري فحصه الآن." : "Link added and scanning initiated.";
+                    succDiv.classList.remove('hidden');
+                    document.getElementById('add-link-form').reset();
+                    // Recover testing defaults
+                    document.getElementById('check_interval').value = "5";
+                    
+                    // Immediately fetch updates
+                    await fetchLinksData();
+                    await fetchAlertsData();
+                } else {
+                    errDiv.innerText = Array.isArray(data.detail) ? data.detail[0].msg : data.detail;
+                    errDiv.classList.remove('hidden');
+                }
+            } catch (err) {
+                errDiv.innerText = currentLang === 'ar' ? "فشل الاتصال بالخادم." : "Failed to connect to the server.";
+                errDiv.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Trigger manual check
+        async function triggerManualCheck(id) {
+            checkingStatusMap[id] = true;
+            renderTable();
+            
+            try {
+                const response = await fetch(`/api/links/${id}/check`, { method: 'POST' });
+                if (response.ok) {
+                    await fetchLinksData();
+                    await fetchAlertsData();
+                }
+            } catch (err) {
+                console.error("Failed to trigger check:", err);
+            } finally {
+                delete checkingStatusMap[id];
+                renderTable();
+            }
+        }
+
+        // Delete monitored link
+        async function deleteLink(id) {
+            const confirmMsg = currentLang === 'ar' 
+                ? "هل أنت متأكد من حذف هذا الرابط وإيقاف مراقبته؟" 
+                : "Are you sure you want to stop monitoring and delete this link?";
+                
+            if (!confirm(confirmMsg)) return;
+
+            try {
+                const response = await fetch(`/api/links/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    await fetchLinksData();
+                    await fetchAlertsData();
+                }
+            } catch (err) {
+                console.error("Failed to delete link:", err);
+            }
+        }
+
+        // Initial setup and polling loops
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchLinksData();
+            fetchAlertsData();
+
+            // Refresh Dashboard table every 10 seconds
+            setInterval(fetchLinksData, 10000);
+            
+            // Refresh Alerts feed every 15 seconds
+            setInterval(fetchAlertsData, 15000);
+        });
+    </script>
+</body>
+</html>
